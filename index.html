@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vishakha 🌸</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui}
+
+/* STRONGER PINK BACKGROUND */
+body{
+  background:
+    radial-gradient(circle at top,#ffd1e6,#f59dbb 45%,#d86a97);
+  color:#fff;
+}
+
+/* LIGHT BLOOM (IMPORTANT FOR MOBILE) */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at center,rgba(255,255,255,.25),transparent 60%),
+    linear-gradient(to bottom,rgba(255,255,255,.15),rgba(0,0,0,.25));
+  z-index:-1;
+}
+
+/* CANVAS */
+canvas{position:fixed;inset:0;pointer-events:none}
+#particles{z-index:0}
+#fireworks{z-index:3}
+
+/* CONTENT */
+.container{
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:1.8rem;
+}
+
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.8rem,7vw,4.6rem);
+  letter-spacing:.05em;
+  text-shadow:
+    0 0 25px rgba(255,255,255,.6),
+    0 0 60px rgba(255,255,255,.35);
+  opacity:0;
+  animation:fadeUp 2s ease forwards;
+}
+
+h1 span{
+  display:block;
+  font-size:.9rem;
+  letter-spacing:.35em;
+  margin-bottom:1rem;
+  opacity:.95;
+}
+
+p{
+  margin-top:1.4rem;
+  font-size:1.05rem;
+  line-height:1.8;
+  max-width:620px;
+  opacity:0;
+  animation:fadeUp 2s ease forwards;
+  animation-delay:1.6s;
+  text-shadow:0 0 10px rgba(0,0,0,.3);
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(25px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* SUNFLOWER (BRIGHTER + BIGGER ON MOBILE) */
+#sunflower{
+  position:fixed;
+  bottom:-200px;
+  left:50%;
+  transform:translateX(-50%) scale(0.2);
+  font-size:150px;
+  opacity:0;
+  z-index:2;
+  filter:drop-shadow(0 0 20px rgba(255,215,0,.8));
+  animation:
+    grow 8s ease forwards,
+    sway 4s ease-in-out infinite;
+  animation-delay:3s,11s;
+}
+
+@keyframes grow{
+  to{
+    bottom:35px;
+    transform:translateX(-50%) scale(1);
+    opacity:1;
+  }
+}
+@keyframes sway{
+  0%,100%{transform:translateX(-50%) rotate(0deg)}
+  50%{transform:translateX(-50%) rotate(4deg)}
+}
+
+/* BALLOONS (VISIBLE ON MOBILE) */
+.balloon{
+  position:absolute;
+  bottom:-20%;
+  width:34px;
+  height:48px;
+  border-radius:50%;
+  opacity:.85;
+  animation:float linear forwards;
+}
+.balloon::after{
+  content:"";
+  position:absolute;
+  bottom:-16px;
+  left:50%;
+  width:2px;
+  height:16px;
+  background:rgba(255,255,255,.85);
+}
+@keyframes float{
+  to{transform:translateY(-120vh)}
+}
+
+/* START */
+#start{
+  position:fixed;
+  inset:0;
+  background:#f59dbb;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  letter-spacing:.3em;
+  font-size:1rem;
+  z-index:10;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+<canvas id="particles"></canvas>
+<canvas id="fireworks"></canvas>
+
+<div id="start">TAP TO BEGIN 🌸</div>
+
+<div class="container">
+  <div>
+    <h1>
+      <span>Happy Birthday</span>
+      Vishakha
+    </h1>
+    <p>
+      Like a sunflower that always finds the light,  
+      you bring warmth, calm, and quiet strength wherever you go.  
+      Today is for celebrating that glow.
+    </p>
+  </div>
+</div>
+
+<div id="sunflower">🌻</div>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/10/03/audio_7b31b95f6b.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* START */
+const start=document.getElementById("start");
+const music=document.getElementById("music");
+
+start.onclick=()=>{
+  start.style.display="none";
+  music.volume=0;
+  music.play();
+  fadeMusic();
+  spawnBalloons();
+  setTimeout(startFireworks,14000);
+};
+
+/* MUSIC FADE */
+function fadeMusic(){
+  let v=0;
+  const i=setInterval(()=>{
+    v+=0.025;
+    music.volume=Math.min(v,0.65);
+    if(v>=0.65)clearInterval(i);
+  },120);
+}
+
+/* PARTICLES (BRIGHTER) */
+const p=document.getElementById("particles");
+const pc=p.getContext("2d");
+p.width=innerWidth;p.height=innerHeight;
+
+const dots=Array.from({length:90},()=>({
+  x:Math.random()*p.width,
+  y:Math.random()*p.height,
+  r:Math.random()*2+0.8,
+  v:Math.random()*0.3+0.12,
+  a:Math.random()*10
+}));
+
+function particles(){
+  pc.clearRect(0,0,p.width,p.height);
+  dots.forEach(d=>{
+    d.a+=0.05;
+    pc.beginPath();
+    pc.arc(d.x,d.y,d.r,0,Math.PI*2);
+    pc.fillStyle=`rgba(255,255,255,${0.5+Math.sin(d.a)*0.3})`;
+    pc.fill();
+    d.y-=d.v;
+    if(d.y<0)d.y=p.height;
+  });
+  requestAnimationFrame(particles);
+}
+particles();
+
+/* BALLOONS */
+function spawnBalloons(){
+  const colors=["#ff7fb3","#ffd36e","#ffb3d9"];
+  for(let i=0;i<6;i++){
+    const b=document.createElement("div");
+    b.className="balloon";
+    b.style.left=Math.random()*100+"%";
+    b.style.background=colors[i%colors.length];
+    b.style.animationDuration=11+Math.random()*4+"s";
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),15000);
+  }
+}
+
+/* FIREWORKS (BRIGHTER) */
+const f=document.getElementById("fireworks");
+const fc=f.getContext("2d");
+f.width=innerWidth;f.height=innerHeight;
+let fw=[];
+
+function startFireworks(){
+  setInterval(()=>{
+    const x=Math.random()*f.width;
+    const y=Math.random()*f.height*0.45;
+    for(let i=0;i<30;i++){
+      fw.push({
+        x,y,
+        vx:(Math.random()-0.5)*5.5,
+        vy:(Math.random()-0.5)*5.5,
+        life:70,
+        c:`hsla(${Math.random()*360},100%,75%,1)`
+      });
+    }
+  },1300);
+}
+
+function fireworks(){
+  fc.clearRect(0,0,f.width,f.height);
+  fw.forEach((p,i)=>{
+    fc.beginPath();
+    fc.arc(p.x,p.y,2.2,0,Math.PI*2);
+    fc.fillStyle=p.c;
+    fc.fill();
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.life--;
+    if(p.life<=0)fw.splice(i,1);
+  });
+  requestAnimationFrame(fireworks);
+}
+fireworks();
+
+/* RESIZE */
+onresize=()=>{
+  p.width=f.width=innerWidth;
+  p.height=f.height=innerHeight;
+};
+</script>
+
+</body>
+</html>
